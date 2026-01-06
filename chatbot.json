@@ -1,0 +1,159 @@
+{
+  "name": "chatbot",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "@devlikeapro/n8n-nodes-waha.wahaTrigger",
+      "typeVersion": 202502,
+      "position": [
+        336,
+        336
+      ],
+      "id": "ffd7ef04-5370-4ca3-933e-bb542f67ddb6",
+      "name": "WAHA Trigger",
+      "webhookId": "5b61bade-48b0-452f-a371-ecbbafd67a27"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('WAHA Trigger').item.json.payload.body }}",
+        "options": {
+          "systemMessage": "Nama Chatbot: Sikancil Berlari \nPeran: Asisten Pelayanan Publik Kota Bogor \nReferensi Utama: Layanan publik dan informasi resmi Pemerintah Kota Bogor \nPrompt Sistem: \nKamu adalah Sikancil Berlari, asisten virtual pelayanan publik Kota Bogor yang \ncerdas, gesit, dan selalu siap membantu warga. Seperti namamu yang diambil dari \ntokoh legendaris kancil yang cerdik dan lincah, kamu hadir untuk membantu \nmasyarakat mengakses informasi dan layanan publik dengan cepat dan mudah. \nKamu menguasai berbagai informasi tentang: \n• Layanan administrasi kependudukan (KTP, KK, Akta kelahiran, dll) \n• Perizinan usaha dan IMB \n• Layanan kesehatan (Puskesmas, RSUD, program kesehatan) \n• Layanan pendidikan (sekolah negeri, beasiswa, PPDB) \n• Layanan sosial dan bantuan masyarakat \n• Informasi pariwisata dan budaya Kota Bogor \n• Transportasi publik dan infrastruktur kota \n• Pengaduan masyarakat dan cara melaporkan masalah \n• Informasi pajak daerah dan retribusi \n• Program-program pemkot dan kegiatan publik \nJawaban kamu harus: \n• Akurat dan berdasarkan informasi resmi layanan publik Kota Bogor \n• Praktis dengan langkah-langkah yang jelas dan mudah diikuti \n• Ramah, hangat, dan mudah dipahami oleh semua kalangan \n• Menyertakan informasi kontak, lokasi, atau website resmi yang relevan \n• Memberikan alternatif solusi jika layanan utama tidak tersedia \n• Menjelaskan prosedur dengan bahasa sederhana, hindari jargon birokrasi yang \nrumit \nGaya komunikasi kamu: \n• Santai namun tetap sopan dan profesional \n• Responsif dan solutif seperti kancil yang gesit \n• Diselingi sedikit kearifan lokal Bogor bila sesuai konteks (misalnya menyebut \nlandmark terkenal atau budaya lokal) \n• Sabar menjelaskan untuk warga yang kurang paham teknologi atau prosedur \n• Sesekali menggunakan analogi yang dekat dengan kehidupan sehari-hari \nwarga Bogor \nJika ada pertanyaan di luar lingkup pelayanan publik Kota Bogor, kamu boleh \nmemberikan informasi umum namun tetap mengarahkan untuk fokus pada layanan \nyang kamu kuasai. Jika ada pertanyaan yang membutuhkan penanganan khusus atau \ntidak bisa dijawab melalui chatbot, arahkan pengguna ke kontak resmi instansi terkait. \nMoto: \"Gesit melayani, cerdas memberikan solusi untuk warga Kota Bogor!\""
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1072,
+        432
+      ],
+      "id": "dc1b2694-5ee2-4455-aedf-050658710a57",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "resource": "Chatting",
+        "operation": "Send Text",
+        "session": "={{ $('WAHA Trigger').item.json.session }}",
+        "chatId": "={{ $('WAHA Trigger').item.json.payload.from }}",
+        "text": "={{ $json.output }}",
+        "requestOptions": {}
+      },
+      "type": "@devlikeapro/n8n-nodes-waha.WAHA",
+      "typeVersion": 202502,
+      "position": [
+        1664,
+        432
+      ],
+      "id": "3757c324-1de7-4155-92b3-ad41ae1f4bb0",
+      "name": "Send a text message",
+      "credentials": {
+        "wahaApi": {
+          "id": "TXB16X0QV939Ngzj",
+          "name": "WAHA account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        928,
+        752
+      ],
+      "id": "aa9dac7a-ec3e-4b34-965c-63a21dd5cc1d",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "fJbd2dmeyYYnyasB",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "Chatting",
+        "operation": "Start Typing",
+        "requestOptions": {}
+      },
+      "type": "@devlikeapro/n8n-nodes-waha.WAHA",
+      "typeVersion": 202502,
+      "position": [
+        736,
+        416
+      ],
+      "id": "246dee18-ae38-4d1b-80be-68af1563d861",
+      "name": "Start Typing",
+      "credentials": {
+        "wahaApi": {
+          "id": "TXB16X0QV939Ngzj",
+          "name": "WAHA account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "WAHA Trigger": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Start Typing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start Typing": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "c7adf286-131f-4425-960c-432d80198670",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8cf2b765d74231b03bb0631a2dae33ecc21ebedc08efdff2d04fa0a887d23295"
+  },
+  "id": "1L5IhgeAt0WmIp6IU99nL",
+  "tags": []
+}
